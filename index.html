@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JARVIS AI Assistant</title>
+<style>
+body {
+  background: #071525;
+  color: #00eaff;
+  font-family: Arial;
+  text-align: center;
+  padding: 30px 15px;
+}
+h1 { margin-top: 40px; }
+button {
+  background: #00bcd4;
+  color: black;
+  border: none;
+  padding: 15px 25px;
+  margin: 10px;
+  border-radius: 25px;
+  font-size: 18px;
+}
+#status { margin: 25px; }
+</style>
+</head>
+<body>
+<h1>J.A.R.V.I.S</h1>
+<h3>PERSONAL AI ASSISTANT</h3>
+
+<p id="status">Hello! I am Jarvis.</p>
+
+<button onclick="startJarvis()">🎤 Talk to Jarvis</button>
+
+<script>
+const statusText = document.getElementById("status");
+
+function speak(text) {
+  let speech = new SpeechSynthesisUtterance(text);
+  speech.lang = "hi-IN";
+  speech.rate = 1;
+  speech.pitch = 0.8;
+  speechSynthesis.speak(speech);
+}
+
+function startJarvis() {
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    statusText.innerText = "Speech recognition not supported";
+    return;
+  }
+
+  let recognition = new SpeechRecognition();
+  recognition.lang = "hi-IN";
+  recognition.start();
+
+  statusText.innerText = "Listening...";
+
+  recognition.onresult = function(event) {
+    let command = event.results[0][0].transcript.toLowerCase();
+    statusText.innerText = "You: " + command;
+
+    if (command.includes("hello") || command.includes("नमस्ते")) {
+      speak("Hello sir, how can I help you?");
+    }
+    else if (command.includes("time") || command.includes("समय")) {
+      speak("The time is " + new Date().toLocaleTimeString());
+    }
+    else if (command.includes("your name") || command.includes("नाम")) {
+      speak("My name is Jarvis, your personal assistant.");
+    }
+    else if (command.includes("stop")) {
+      speak("Okay sir.");
+    }
+    else {
+      speak("Sorry sir, please give me another command.");
+    }
+  };
+
+  recognition.onerror = function() {
+    statusText.innerText = "Microphone error. Try again.";
+  };
+}
+</script>
+</body>
+</html>
