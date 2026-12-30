@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JARVIS AI - 16 Apps</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 22px 14px 40px;
+  background: #061525; color: #00eaff;
+  font-family: Arial, sans-serif; text-align: center;
+}
+h1 { margin: 8px 0; letter-spacing: 3px; }
+.sub { color: #9bdce8; margin-bottom: 18px; }
+.panel {
+  max-width: 620px; margin: 14px auto; padding: 16px;
+  border: 1px solid #00a9c2; border-radius: 14px;
+  background: #0b2238; box-shadow: 0 0 14px #007f9980;
+}
+button {
+  border: 1px solid #00d9f5; border-radius: 9px;
+  background: #103b55; color: #e9fcff;
+  padding: 12px 14px; margin: 5px; font-size: 15px;
+}
+button:active { background: #08718a; }
+input {
+  width: 90%; max-width: 420px; padding: 12px;
+  border-radius: 8px; border: 1px solid #00d9f5;
+  font-size: 16px;
+}
+.grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px; max-width: 620px; margin: 12px auto;
+}
+.app {
+  min-height: 64px; margin: 0; font-weight: bold;
+  background: #102f49;
+}
+#status { color: #b8f7ff; min-height: 24px; }
+#camera {
+  width: 100%; max-width: 420px; background: #000;
+  border-radius: 10px; display: none; margin: 10px auto;
+}
+.small { color: #9bb9c8; font-size: 12px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<h1>J.A.R.V.I.S</h1>
+<div class="sub">PERSONAL AI ASSISTANT · 16 APPS</div>
+<div class="panel">
+  <p id="status">JARVIS online. Press Start Listening and speak.</p>
+  <button onclick="startListening()">I START LISTENING</button>
+  <button onclick="stopListening()">I STOP</button>
+  <br><br>
+  <input id="command" placeholder="Type a command, e.g. open YouTube">
+  <button onclick="runTypedCommand()">RUN COMMAND</button>
+</div>
+<div class="panel">
+  <h3>16 APP SHORTCUTS</h3>
+  <div class="grid">
+    <button class="app" onclick="openApp('whatsapp')">1. WhatsApp</button>
+    <button class="app" onclick="openApp('youtube')">2. YouTube</button>
+    <button class="app" onclick="openApp('chrome')">3. Chrome</button>
+    <button class="app" onclick="openApp('camera')">4. Camera</button>
+    <button class="app" onclick="openApp('phone')">5. Phone</button>
+    <button class="app" onclick="openApp('messages')">6. Messages</button>
+    <button class="app" onclick="openApp('instagram')">7. Instagram</button>
+    <button class="app" onclick="openApp('facebook')">8. Facebook</button>
+    <button class="app" onclick="openApp('gmail')">9. Gmail</button>
+    <button class="app" onclick="openApp('maps')">10. Google Maps</button>
+    <button class="app" onclick="openApp('calculator')">11. Calculator</button>
+    <button class="app" onclick="openApp('settings')">12. Settings</button>
+    <button class="app" onclick="openApp('playstore')">13. Play Store</button>
+    <button class="app" onclick="openApp('gallery')">14. Gallery</button>
+    <button class="app" onclick="openApp('contacts')">15. Contacts</button>
+    <button class="app" onclick="openApp('clock')">16. Clock</button>
+      </div>
+</div>
+<div class="panel">
+  <h3>CAMERA PREVIEW</h3>
+  <button onclick="startCamera()">ALLOW CAMERA</button>
+  <button onclick="stopCamera()">CLOSE CAMERA</button>
+  <video id="camera" autoplay playsinline></video>
+  <p class="small">Camera works only after you grant browser permission and use HTTPS.</p>
+</div>
+<p class="small">
+  Note: App launching depends on your Android phone, installed apps and browser.
+  Some shortcuts may open a web page or show a confirmation instead of opening the app.
+  This webpage cannot silently control the phone or grant permissions.
+</p>
+<script>
+let recognition = null;
+let cameraStream = null;
+function speak(message) {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(message);
+  utterance.lang = 'en-IN';
+  window.speechSynthesis.speak(utterance);
+}
+function sayStatus(message) {
+  document.getElementById('status').textContent = message;
+}
+function startListening() {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    sayStatus('Voice recognition is not supported in this browser. Try Chrome.');
+    speak('Voice recognition is not supported in this browser.');
+    return;
+  }
+  recognition = new SpeechRecognition();
+  recognition.lang = 'en-IN';
+  recognition.continuous = false;
+  recognition.interimResults = false;
+  recognition.onresult = function(event) {
+    const heard = event.results[0][0].transcript;
+    document.getElementById('command').value = heard;
+    sayStatus('You said: ' + heard);
+    handleCommand(heard);
+  };
+  recognition.onerror = function() {
+    sayStatus('Mic error. Check microphone permission and try again.');
+  };
+  recognition.onend = function() {
+    // Tap Start Listening again for the next command.
+  };
+  recognition.start();
+  sayStatus('Listening... speak now.');
+}
+function stopListening() {
+  if (recognition) recognition.stop();
+  sayStatus('Listening stopped.');
+}
+function runTypedCommand() {
+  handleCommand(document.getElementById('command').value);
+}
+function handleCommand(raw) {
+  const text = raw.toLowerCase().trim();
+  if (!text) return;
+  if (text.includes('hello') || text.includes('jarvis')) {
+    sayStatus('Hello! I am ready.');
+    speak('Hello. I am ready.');
+    return;
+  }
+  const names = [
+    'whatsapp','youtube','chrome','camera','phone','messages',
+    'instagram','facebook','gmail','maps','calculator','settings',
+    'playstore','gallery','contacts','clock'
+  ];
+  for (const name of names) {
+    if (text.includes(name) ||
+        (name === 'maps' && text.includes('google map')) ||
+        (name === 'messages' && text.includes('message')) ||
+        (name === 'playstore' && text.includes('play store'))) {
+      openApp(name);
+      return;
+    }
+  }
+  if (text.includes('stop listening')) {
+    stopListening();
+    return;
+    }
+  sayStatus('Command not recognized: ' + raw);
+  speak('Sorry, command not recognized.');
+}
+function openApp(app) {
+  const links = {
+    whatsapp: 'https://wa.me/',
+    youtube: 'https://www.youtube.com/',
+    chrome: 'https://www.google.com/',
+    phone: 'tel:',
+    messages: 'sms:',
+    instagram: 'https://www.instagram.com/',
+    facebook: 'https://www.facebook.com/',
+    gmail: 'https://mail.google.com/',
+    maps: 'https://maps.google.com/',
+    playstore: 'https://play.google.com/store',
+    gallery: null,
+    camera: null,
+    calculator: null,
+    settings: null,
+    contacts: null,
+    clock: null
+  };
+  if (app === 'camera') {
+    startCamera();
+    return;
+  }
+  if (app === 'gallery') {
+    document.getElementById('galleryPicker').click();
+    return;
+  }
+  if (app === 'calculator') {
+    sayStatus('Opening calculator may not be supported by your browser. Use your phone app button if 
+available.');
+    speak('Please open the calculator from your phone.');
+    return;
+  }
+  if (app === 'settings' || app === 'contacts' || app === 'clock') {
+    sayStatus('Your browser may block this app shortcut. Please open ' + app + ' from your phone.');
+    speak('Please open ' + app + ' from your phone.');
+    return;
+  }
+  const url = links[app];
+  if (url) {
+    sayStatus('Opening ' + app + '...');
+    speak('Opening ' + app);
+    window.location.href = url;
+  }
+}
+async function startCamera() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    sayStatus('Camera needs HTTPS and a supported browser.');
+    return;
+  }
+  try {
+    cameraStream = await navigator.mediaDevices.getUserMedia({video: {facingMode: 'environment'}, audio: 
+false});
+    const video = document.getElementById('camera');
+    video.srcObject = cameraStream;
+    video.style.display = 'block';
+    sayStatus('Camera is on. You can close it any time.');
+    speak('Camera is on.');
+  } catch (error) {
+    sayStatus('Camera permission denied or camera unavailable.');
+  }
+}
+function stopCamera() {
+  if (cameraStream) {
+    cameraStream.getTracks().forEach(track => track.stop());
+    cameraStream = null;
+  }
+  const video = document.getElementById('camera');
+  video.srcObject = null;
+  video.style.display = 'none';
+  sayStatus('Camera closed.');
+}
+function openGalleryPicker() {
+  document.getElementById('galleryPicker').click();
+}
+</script>
+<input id="galleryPicker" type="file" accept="image/*" style="display:none"
+       onchange="if(this.files.length){sayStatus('Image selected: '+this.files[0].name);}">
+</body>
+</html>
